@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Розминка</title>
+  <meta name="description" content="Щоденна 12-хвилинна домашня розминка з таймером і стріком">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Розминка">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Сьогодні -->
+    <section id="view-today">
+      <div class="topbar">
+        <h1>Розминка</h1>
+        <button class="icon-btn" id="btn-settings" aria-label="Налаштування">⚙️</button>
+      </div>
+
+      <div class="card">
+        <div class="streak">
+          <div class="flame" id="flame">🔥</div>
+          <div>
+            <div class="num" id="streak-num">0</div>
+            <div class="label" id="streak-label">днів поспіль</div>
+          </div>
+          <div class="best">Рекорд<b id="best-num">0</b></div>
+        </div>
+        <div class="cal" id="cal"></div>
+      </div>
+
+      <div class="section-title">
+        <h2 id="today-title">Сьогодні</h2>
+        <span>10 вправ · 12:15</span>
+      </div>
+      <div id="done-banner" class="done-banner hidden">✅ Сьогоднішню розминку виконано</div>
+      <div class="list" id="today-list"></div>
+      <div class="spacer-start"></div>
+      <button class="start-btn" id="btn-start">Почати розминку<small>12:15</small></button>
+    </section>
+
+    <!-- Бібліотека -->
+    <section id="view-library" class="hidden">
+      <div class="topbar">
+        <h1>Вправи</h1>
+        <span id="lib-count" class="tag"></span>
+      </div>
+      <div class="chips" id="lib-chips"></div>
+      <div class="list" id="lib-list"></div>
+    </section>
+  </div>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="today" class="active">Сьогодні</button>
+    <button data-tab="library">Вправи</button>
+  </nav>
+
+  <!-- Шторка -->
+  <div class="sheet-backdrop hidden" id="sheet-backdrop"></div>
+  <div class="sheet hidden" id="sheet" role="dialog" aria-modal="true"></div>
+
+  <!-- Тренування -->
+  <div class="workout hidden" id="workout">
+    <div class="w-top">
+      <button class="icon-btn" id="w-close" aria-label="Завершити">✕</button>
+      <div class="count" id="w-count">1 / 10</div>
+      <div class="total" id="w-total">12:15</div>
+    </div>
+    <div class="segs" id="w-segs"></div>
+    <div class="phase" id="w-phase">ВПРАВА</div>
+    <div class="w-fig" id="w-fig"></div>
+    <div class="w-name" id="w-name"></div>
+    <div class="w-sub" id="w-sub"></div>
+    <div class="w-time" id="w-time">1:00</div>
+    <div class="w-steps" id="w-steps"></div>
+    <div class="w-controls">
+      <button id="w-prev" aria-label="Попередня"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="w-pause" class="main" aria-label="Пауза"><svg viewBox="0 0 24 24" id="w-pause-icon"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+      <button id="w-next" aria-label="Наступна"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Фініш -->
+  <div class="finish hidden" id="finish">
+    <div class="big">🎉</div>
+    <h2>Розминку завершено!</h2>
+    <p id="finish-text"></p>
+    <button class="start-btn" id="finish-ok">На головну</button>
+  </div>
+
+  <script src="exercises.js"></script>
+  <script src="figures.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
