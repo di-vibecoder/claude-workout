@@ -90,6 +90,30 @@
     return START_IDS.concat(ids).map((id) => BY_ID[id]);
   }
 
+  // Власний порядок вправ на сьогодні (перші дві, з м'ячиком, завжди на місці)
+  const FIXED = START_IDS.length;
+  function todayPlan(date) {
+    const plan = planFor(date);
+    const saved = store.data.order;
+    if (!saved || saved.date !== keyOf(date)) return plan;
+    const rest = plan.slice(FIXED);
+    const ids = rest.map((e) => e.id);
+    if (saved.ids.length !== ids.length || !saved.ids.every((id) => ids.includes(id))) return plan;
+    return plan.slice(0, FIXED).concat(saved.ids.map((id) => BY_ID[id]));
+  }
+  function moveExercise(date, from, to) {
+    const plan = todayPlan(date);
+    if (from < FIXED || to < FIXED || to >= plan.length) return;
+    const [ex] = plan.splice(from, 1);
+    plan.splice(to, 0, ex);
+    store.data.order = { date: keyOf(date), ids: plan.slice(FIXED).map((e) => e.id) };
+    store.save();
+  }
+  function resetOrder() {
+    delete store.data.order;
+    store.save();
+  }
+
   // ======================= Стрік =======================
   const isDone = (d) => !!store.data.done[keyOf(d)];
   function currentStreak(today = new Date()) {
@@ -194,8 +218,8 @@
     for (const s of ex.steps) ol.appendChild(el('li', null, s));
     return ol;
   }
-  function exItem(ex, idx) {
-    const b = el('button', 'item');
+  function exItem(ex, idx, noOpen) {
+    const b = el(noOpen ? 'div' : 'button', 'item');
     if (idx != null) b.appendChild(el('div', 'idx', String(idx)));
     const th = el('div', 'thumb');
     th.appendChild(Figure.create(ex));
@@ -204,7 +228,7 @@
     meta.appendChild(el('div', 'name', ex.name));
     meta.appendChild(tagsFor(ex));
     b.appendChild(meta);
-    b.addEventListener('click', () => openExercise(ex));
+    if (!noOpen) b.addEventListener('click', () => openExercise(ex));
     return b;
   }
 
@@ -324,10 +348,49 @@
 
     const list = $('today-list');
     list.innerHTML = '';
-    planFor(today).forEach((ex, i) => list.appendChild(exItem(ex, i + 1)));
+    const plan = todayPlan(today);
+    plan.forEach((ex, i) => {
+      const item = exItem(ex, i + 1, reorderMode);
+      if (reorderMode) {
+        if (i < FIXED) {
+          item.classList.add('fixed');
+          item.appendChild(el('span', 'lock', '🔒'));
+        } else {
+          const moves = el('div', 'moves');
+          const up = el('button', 'move', '↑');
+          const down = el('button', 'move', '↓');
+          up.setAttribute('aria-label', 'Вище');
+          down.setAttribute('aria-label', 'Нижче');
+          up.disabled = i === FIXED;
+          down.disabled = i === plan.length - 1;
+          up.addEventListener('click', () => { moveExercise(today, i, i - 1); renderToday(); });
+          down.addEventListener('click', () => { moveExercise(today, i, i + 1); renderToday(); });
+          moves.appendChild(up);
+          moves.appendChild(down);
+          item.appendChild(moves);
+        }
+      }
+      list.appendChild(item);
+    });
+    if (reorderMode) {
+      const changed = !!store.data.order && store.data.order.date === keyOf(today);
+      const bar = el('div', 'reorder-bar');
+      bar.appendChild(el('span', null, 'Перші дві вправи з м\'ячиком завжди на початку'));
+      if (changed) {
+        const rb = el('button', 'btn-secondary', 'Як було');
+        rb.addEventListener('click', () => { resetOrder(); renderToday(); });
+        bar.appendChild(rb);
+      }
+      list.appendChild(bar);
+    }
+    const rbtn = $('btn-reorder');
+    rbtn.textContent = reorderMode ? 'Готово' : 'Змінити порядок';
+    rbtn.classList.toggle('active', reorderMode);
     renderedDay = keyOf(today);
   }
   let renderedDay = null;
+  let reorderMode = false;
+  $('btn-reorder').addEventListener('click', () => { reorderMode = !reorderMode; renderToday(); });
 
   // ======================= Бібліотека =======================
   let libFilter = 'all';
@@ -388,7 +451,7 @@
     unlockAudio();
     if (synth) { synth.cancel(); synth.speak(new SpeechSynthesisUtterance(' ')); } // «розблокування» голосу в iOS
     const date = new Date();
-    const list = planFor(date);
+    const list = todayPlan(date);
     const { steps, total } = buildSteps(list);
     W = { date, list, steps, total, startAt: performance.now(), pausedAt: null, idx: -1, timer: 0, beeped: -1, sideCued: false, counted: false };
 

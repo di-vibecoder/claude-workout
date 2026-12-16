@@ -1,5 +1,5 @@
 // Кеш для роботи без інтернету. Після змін у файлах збільшуйте номер версії.
-const CACHE = 'rozminka-v1';
+const CACHE = 'rozminka-v2';
 const ASSETS = [
   './',
   'index.html',
